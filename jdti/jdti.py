@@ -1285,7 +1285,7 @@ class Clustering:
 
         if features_data.shape[1] != umap_df.shape[0]:
             raise ValueError(
-                "Imputed 'features_data' shape does not match the number of UMAP"
+                "Inputed 'features_data' shape does not match the number of UMAP"
                 " cells"
             )
 
@@ -1295,7 +1295,7 @@ class Clustering:
         ]
 
         if not any(blist):
-            raise ValueError("Imputed feature_name is not included in the data")
+            raise ValueError("Inputed feature_name is not included in the data")
 
         umap_df.loc[:, "feature"] = (
             features_data.loc[blist, :]
@@ -1344,16 +1344,8 @@ class Clustering:
             gray_rgb = (0.72, 0.72, 0.72)
 
             if vmax > vmin:
-                if vmin <= 0.0 < vmax and np.any(vals > 0.0):
-                    eps = min(np.min(vals[vals > 0.0]) * 0.5, (vmax - 0.0) * 1e-3)
-                    pos_bounds = np.linspace(eps, vmax, len(grad_colors) + 1)
-                    bounds = np.concatenate(([min(vmin, 0.0)], pos_bounds))
-                else:
-                    eps = (vmax - vmin) * 1e-3
-                    rest_bounds = np.linspace(vmin + eps, vmax, len(grad_colors) + 1)
-                    bounds = np.concatenate(([vmin], rest_bounds))
-
                 colors_list = [gray_rgb] + grad_colors
+                bounds = np.linspace(vmin, vmax, len(colors_list) + 1)
                 norm = mcolors.BoundaryNorm(bounds, ncolors=len(colors_list))
                 my_cmap = mcolors.ListedColormap(colors_list, name=palette)
             else:
@@ -1391,10 +1383,12 @@ class Clustering:
             rasterized=rasterized,
         )
 
-        cbar = plt.colorbar(sc, ax=ax)
+        # cbar = plt.colorbar(sc, ax=ax, drawedges=False)
+        cbar = plt.colorbar(sc, ax=ax, spacing="proportional")
         cbar.set_label(f"{feature_name}")
         cbar.ax.yaxis.set_major_locator(mticker.MaxNLocator(nbins=5))
         cbar.ax.yaxis.set_major_formatter(mticker.FormatStrFormatter("%.1f"))
+        cbar.ax.minorticks_off()
 
         ax.set_xlabel("UMAP 1")
         ax.set_ylabel("UMAP 2")
